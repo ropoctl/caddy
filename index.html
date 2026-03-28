@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Install Caddy — Verified from GitHub Releases</title>
+    <style>
+        :root { --bg: #0d1117; --fg: #c9d1d9; --accent: #58a6ff; --green: #3fb950; --border: #30363d; --code-bg: #161b22; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.6; padding: 2rem 1rem; max-width: 720px; margin: 0 auto; }
+        h1 { color: #f0f6fc; margin-bottom: 0.5rem; font-size: 1.8rem; }
+        h2 { color: #f0f6fc; margin: 2rem 0 0.5rem; font-size: 1.2rem; }
+        p { margin-bottom: 1rem; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        code { background: var(--code-bg); padding: 0.2em 0.4em; border-radius: 4px; font-size: 0.9em; }
+        pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; overflow-x: auto; margin-bottom: 1rem; }
+        pre code { background: none; padding: 0; }
+        .badge { display: inline-block; background: #1a3a1a; color: var(--green); padding: 0.2em 0.6em; border-radius: 4px; font-size: 0.85em; margin-right: 0.5em; }
+        .warning { background: #2a1a00; border: 1px solid #6e4000; padding: 1rem; border-radius: 8px; margin: 1rem 0; }
+        .chain { display: flex; flex-direction: column; gap: 0.5rem; margin: 1rem 0; }
+        .chain-step { display: flex; align-items: flex-start; gap: 0.75rem; }
+        .chain-num { background: var(--accent); color: var(--bg); width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8em; font-weight: bold; flex-shrink: 0; margin-top: 2px; }
+        footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.85em; color: #8b949e; }
+    </style>
+</head>
+<body>
+    <h1>Install Caddy</h1>
+    <p>Verified directly from <a href="https://github.com/caddyserver/caddy/releases">GitHub Releases</a> — no third-party domains.</p>
+
+    <p>
+        <span class="badge">SHA-512 verified</span>
+        <span class="badge">Cosign/Sigstore signed</span>
+        <span class="badge">GitHub Actions built</span>
+    </p>
+
+    <h2>Install</h2>
+    <pre><code>curl -fsSL https://caddyserver.github.io/caddy/install.sh | sh</code></pre>
+
+    <h2>Dry run (audit first)</h2>
+    <pre><code>curl -fsSL https://caddyserver.github.io/caddy/install.sh | sh -s -- --dry-run</code></pre>
+
+    <h2>Pin a version</h2>
+    <pre><code>curl -fsSL https://caddyserver.github.io/caddy/install.sh | sh -s -- --version v2.11.2</code></pre>
+
+    <h2>How verification works</h2>
+    <div class="chain">
+        <div class="chain-step">
+            <div class="chain-num">1</div>
+            <div>Downloads the binary archive and <code>checksums.txt</code> from <a href="https://github.com/caddyserver/caddy/releases">github.com/caddyserver/caddy/releases</a></div>
+        </div>
+        <div class="chain-step">
+            <div class="chain-num">2</div>
+            <div>If <a href="https://docs.sigstore.dev/cosign/system_config/installation/">cosign</a> is installed, verifies the checksums file signature against Sigstore transparency logs — proving the checksums were produced by the <a href="https://github.com/caddyserver/caddy/actions/workflows/release.yml">official GitHub Actions release workflow</a></div>
+        </div>
+        <div class="chain-step">
+            <div class="chain-num">3</div>
+            <div>Computes the SHA-512 hash of the downloaded archive and compares it to the verified checksums file — any mismatch aborts the install</div>
+        </div>
+        <div class="chain-step">
+            <div class="chain-num">4</div>
+            <div>Extracts and installs the <code>caddy</code> binary to <code>/usr/local/bin</code></div>
+        </div>
+    </div>
+
+    <div class="warning">
+        <strong>Supply chain note:</strong> This script contacts only <code>github.com</code> and <code>api.github.com</code>. All release artifacts are built by
+        <a href="https://github.com/caddyserver/caddy/blob/master/.github/workflows/release.yml">caddyserver/caddy's release workflow</a>
+        using GoReleaser and signed with Cosign (Sigstore). You can
+        <a href="https://github.com/caddyserver/caddy/actions/workflows/release.yml">audit every build</a> on GitHub.
+    </div>
+
+    <h2>Read the script</h2>
+    <p>
+        <a href="https://github.com/caddyserver/caddy/blob/gh-pages/install.sh">View install.sh source on GitHub</a> — it's ~200 lines of POSIX sh, fully auditable.
+    </p>
+
+    <h2>Options</h2>
+    <pre><code>--dry-run        Show what would be downloaded and verified, without installing
+--version vX.Y.Z Install a specific version instead of latest
+--install-dir /p Install to a custom directory (default: /usr/local/bin)</code></pre>
+
+    <footer>
+        <p>
+            This installer is not affiliated with or endorsed by the Caddy project.
+            It simply provides a verified install path from their official GitHub Releases.
+        </p>
+        <p>
+            <a href="https://caddyserver.com">caddyserver.com</a> &middot;
+            <a href="https://github.com/caddyserver/caddy">caddyserver/caddy</a> &middot;
+            <a href="https://github.com/caddyserver/caddy/tree/gh-pages">source</a>
+        </p>
+    </footer>
+</body>
+</html>
